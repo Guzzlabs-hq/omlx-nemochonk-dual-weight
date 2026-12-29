@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: MIT
+# Compatibility Patch: ml-explore/mlx-lm PR #2203 <-> jundot/omlx PR #6564
+#
+# Upstream project: ml-explore/mlx-lm (https://github.com/ml-explore/mlx-lm),
+#                   Copyright (c) 2023-2026 Apple Inc., licensed under the MIT License.
+# Target PR/base:   ml-explore/mlx-lm PR #2203 by dsif2012
+#                   (commit 2c56535e8779e7258127d7ea384af87b9e3cdc21).
+# Modifications:    Copyright 2026 Guzzlabs -- re-exports mlx_lm.layers.* symbols
+#                   (including create_attention_mask) in mlx_lm/models/base.py, adds
+#                   legacy mlx_lm/models/* module shims expected by jundot/omlx PR #6564,
+#                   and exports DSAAttention / LatentMoE in mlx_lm/models/nemochonk/__init__.py.
+# License:          MIT License
+#
+# Apply with: patch -d "$OMLX_SITE_PACKAGES" -p1 < patches/mlx-lm-nemochonk-compat.patch
+
+--- a/mlx_lm/models/base.py
++++ b/mlx_lm/models/base.py
+@@ -1,21 +1,15 @@
+ # Copyright © 2023 Apple Inc.
+-
+ import inspect
+ from dataclasses import dataclass
+ 
+-__all__ = [
+-    "BaseModelArgs",
+-]
++from mlx_lm.layers.attention import *  # noqa: F401,F403
++from mlx_lm.layers.common import *  # noqa: F401,F403
++from mlx_lm.layers.distributed import *  # noqa: F401,F403
++from mlx_lm.layers.recurrent import *  # noqa: F401,F403
+ 
+ 
+ @dataclass
+ class BaseModelArgs:
+     @classmethod
+     def from_dict(cls, params):
+-        return cls(
+-            **{
+-                k: v
+-                for k, v in params.items()
+-                if k in inspect.signature(cls).parameters
+-            }
+-        )
++        return cls(**{k: v for k, v in params.items() if k in inspect.signature(cls).parameters})
+--- a/mlx_lm/models/nemochonk/__init__.py
++++ b/mlx_lm/models/nemochonk/__init__.py
+@@ -1,9 +1,12 @@
+ # Copyright © 2026 Apple Inc.
+ 
+ from mlx_lm.models.nemochonk.config import ModelArgs
++from mlx_lm.models.nemochonk.layers import *  # noqa: F401,F403
+ from mlx_lm.models.nemochonk.model import Model
+ 
+ __all__ = [
+     "Model",
+     "ModelArgs",
++    "DSAAttention",
++    "LatentMoE",
+ ]
+--- /dev/null
++++ b/mlx_lm/models/activations.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.common import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/bitlinear_layers.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.common import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/gated_delta.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.recurrent import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/mla.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.attention import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/pipeline.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.distributed import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/rope_utils.py
+@@ -0,0 +1,2 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.rope import *  # noqa
+--- /dev/null
++++ b/mlx_lm/models/switch_layers.py
+@@ -0,0 +1,3 @@
++# Compat shim: oMLX PR #6564 <-> mlx-lm PR #2203
++from mlx_lm.layers.moe import *  # noqa
++from mlx_lm.layers.moe import _gather_sort, _scatter_unsort  # noqa

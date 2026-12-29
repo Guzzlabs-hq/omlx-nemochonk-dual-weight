@@ -1,0 +1,23 @@
+Copyright 2025 oMLX contributors
+Copyright 2026 Guzzlabs (dual-weight MXFP4 decode patch and serving scripts)
+
+This distribution includes code modified from jundot/omlx PR #6564
+(https://github.com/jundot/omlx/pull/6564, authored by dsif2012,
+commit 092a1117b517ba0e306ebccd001a0ff3aac08df3), licensed under the
+Apache License, Version 2.0.
+
+Upstream jundot/omlx NOTICE preserved per Apache-2.0 Section 4(d):
+
+  Copyright 2025 oMLX contributors
+
+  This product includes code adapted from FITQ (https://github.com/Morrowmake/fitq),
+  Copyright 2026 Morrowmake, licensed under the Apache License, Version 2.0:
+  omlx/custom_kernels/trellis/encode.py (trellis tile search) and
+  omlx/oqh/quantize.py (rounding recipe). Both files are modified for oMLX.
+  The oQh format version 2 decoders follow the FITQ format specification
+  (FORMAT.md), licensed under CC BY 4.0.
+
+Additionally, patches/mlx-lm-nemochonk-compat.patch modifies code from
+ml-explore/mlx-lm (https://github.com/ml-explore/mlx-lm, PR #2203 by dsif2012,
+commit 2c56535e8779e7258127d7ea384af87b9e3cdc21), Copyright (c) 2023-2026
+Apple Inc., licensed under the MIT License (see LICENSE-MIT).
